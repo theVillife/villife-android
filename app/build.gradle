@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'org.villife.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'org.villife.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '0.1.1'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Подписываем debug-ключом, чтобы APK можно было сразу установить.
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
