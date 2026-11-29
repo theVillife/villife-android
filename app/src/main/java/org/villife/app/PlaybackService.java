@@ -18,7 +18,7 @@ public class PlaybackService extends Service {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
             nm.createNotificationChannel(new NotificationChannel(
-                    CHANNEL, "Р’РѕСЃРїСЂРѕРёР·РІРµРґРµРЅРёРµ", NotificationManager.IMPORTANCE_LOW));
+                    CHANNEL, "Воспроизведение", NotificationManager.IMPORTANCE_LOW));
         }
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
@@ -26,7 +26,7 @@ public class PlaybackService extends Service {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         Notification n = b.setContentTitle("Villife")
-                .setContentText("РњСѓР·С‹РєР° РёРіСЂР°РµС‚ РІ С„РѕРЅРµ")
+                .setContentText("Музыка играет в фоне")
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentIntent(open)
                 .setOngoing(true)

@@ -8,8 +8,8 @@
     return !!(s && /search/i.test(s.textContent));
   })();
   var T = EN
-    ? { now: "Now playing", wave: "For you", waveSub: "Based on your library", lyricsLoading: "Loading lyricsвЂ¦", noLyrics: "No lyrics for this track" }
-    : { now: "РЎРµР№С‡Р°СЃ РёРіСЂР°РµС‚", wave: "Р”Р»СЏ С‚РµР±СЏ", waveSub: "РџРѕРґР±РѕСЂРєР° РёР· С‚РІРѕРµР№ Р±РёР±Р»РёРѕС‚РµРєРё", lyricsLoading: "Р—Р°РіСЂСѓР¶Р°РµРј С‚РµРєСЃС‚вЂ¦", noLyrics: "Р”Р»СЏ СЌС‚РѕРіРѕ С‚СЂРµРєР° РЅРµС‚ С‚РµРєСЃС‚Р°" };
+    ? { now: "Now playing", wave: "For you", waveSub: "Based on your library", lyricsLoading: "Loading lyrics…", noLyrics: "No lyrics for this track" }
+    : { now: "Сейчас играет", wave: "Для тебя", waveSub: "Подборка из твоей библиотеки", lyricsLoading: "Загружаем текст…", noLyrics: "Для этого трека нет текста" };
 
   var I = {
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>',
@@ -236,7 +236,7 @@
       Array.prototype.forEach.call(lines, function (n) {
         var p = document.createElement("p");
         p.className = "vl-line" + (n.classList.contains("lyrics-pause") ? " vl-pause" : "");
-        p.textContent = n.classList.contains("lyrics-pause") ? "вЂўвЂўвЂў" : n.textContent;
+        p.textContent = n.classList.contains("lyrics-pause") ? "•••" : n.textContent;
         p.addEventListener("click", function () { if (!n.classList.contains("lyrics-pause")) n.click(); });
         lyr.appendChild(p);
       });

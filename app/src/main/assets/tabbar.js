@@ -3,7 +3,7 @@
   window.__vlTabbar = true;
 
   var $ = function (id) { return document.getElementById(id); };
-  var ruLabels = { home: "Р”РѕРјРѕР№", search: "РџРѕРёСЃРє", collections: "РњРѕРё РєРѕР»Р»РµРєС†РёРё", profile: "РџСЂРѕС„РёР»СЊ" };
+  var ruLabels = { home: "Домой", search: "Поиск", collections: "Мои коллекции", profile: "Профиль" };
   var enLabels = { home: "Home", search: "Search", collections: "My collections", profile: "Profile" };
 
   var style = document.createElement("style");
