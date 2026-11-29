@@ -8,8 +8,8 @@
     return !!(s && /search/i.test(s.textContent));
   })();
   var T = EN
-    ? { now: "Now playing", wave: "For you", waveSub: "Based on your library", lyricsLoading: "Loading lyrics…", noLyrics: "No lyrics for this track" }
-    : { now: "Сейчас играет", wave: "Для тебя", waveSub: "Подборка из твоей библиотеки", lyricsLoading: "Загружаем текст…", noLyrics: "Для этого трека нет текста" };
+    ? { now: "Now playing", wave: "For you", waveSub: "Based on your library", lyricsLoading: "Loading lyricsвЂ¦", noLyrics: "No lyrics for this track" }
+    : { now: "РЎРµР№С‡Р°СЃ РёРіСЂР°РµС‚", wave: "Р”Р»СЏ С‚РµР±СЏ", waveSub: "РџРѕРґР±РѕСЂРєР° РёР· С‚РІРѕРµР№ Р±РёР±Р»РёРѕС‚РµРєРё", lyricsLoading: "Р—Р°РіСЂСѓР¶Р°РµРј С‚РµРєСЃС‚вЂ¦", noLyrics: "Р”Р»СЏ СЌС‚РѕРіРѕ С‚СЂРµРєР° РЅРµС‚ С‚РµРєСЃС‚Р°" };
 
   var I = {
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg>',
@@ -128,7 +128,6 @@
     return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2);
   }
 
-  // ---------- цвет из обложки ----------
   function hslToRgb(h, s, l) {
     var a = s * Math.min(l, 1 - l);
     var f = function (n) { var k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
@@ -168,7 +167,7 @@
         var d = x.getImageData(0, 0, 24, 24).data, R = 0, G = 0, B = 0, W = 0;
         for (var i = 0; i < d.length; i += 4) {
           var mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
-          var w = 0.15 + (mx - mn) / 255; // насыщенные пиксели важнее
+          var w = 0.15 + (mx - mn) / 255;
           R += d[i] * w; G += d[i + 1] * w; B += d[i + 2] * w; W += w;
         }
         applyColor(R / W, G / W, B / W);
@@ -183,7 +182,6 @@
     } catch (e) {}
   }
 
-  // ---------- данные трека ----------
   function artSrc() {
     var im = document.querySelector("#pl-art img");
     return im ? (im.currentSrc || im.src) : "";
@@ -215,7 +213,6 @@
     }, 1500);
   }
 
-  // ---------- текст песни (зеркало блока сайта) ----------
   var rendered = "";
   function syncLyrics() {
     var src = document.getElementById("lyrics-content");
@@ -239,12 +236,11 @@
       Array.prototype.forEach.call(lines, function (n) {
         var p = document.createElement("p");
         p.className = "vl-line" + (n.classList.contains("lyrics-pause") ? " vl-pause" : "");
-        p.textContent = n.classList.contains("lyrics-pause") ? "•••" : n.textContent;
+        p.textContent = n.classList.contains("lyrics-pause") ? "вЂўвЂўвЂў" : n.textContent;
         p.addEventListener("click", function () { if (!n.classList.contains("lyrics-pause")) n.click(); });
         lyr.appendChild(p);
       });
     }
-    // активная строка
     var mine = lyr.children, activeIdx = -1;
     for (var i = 0; i < lines.length && i < mine.length; i++) {
       var on = lines[i].classList.contains("active");
@@ -270,7 +266,6 @@
     if (lyricsOn && !has) { msg.hidden = false; $("vl-cover").style.opacity = ".25"; } else { $("vl-cover").style.opacity = ""; }
   }
 
-  // ---------- прогресс и кнопки ----------
   function syncProgress() {
     var a = aud();
     if (!a) return;
@@ -339,7 +334,6 @@
     var w = $("brand-wave"); if (w) w.click();
   });
 
-  // ---------- открытие/закрытие ----------
   function syncAll() { syncTrack(); syncLyrics(); syncProgress(); syncButtons(); }
 
   function openFull() {
@@ -349,7 +343,7 @@
     el.classList.add("vl-open");
     document.body.classList.add("vl-full-open");
     var tg = $("pl-open-now-playing");
-    if (tg && tg.getAttribute("aria-expanded") !== "true") tg.click();   // запускает загрузку текста
+    if (tg && tg.getAttribute("aria-expanded") !== "true") tg.click();
     ensureLyricsLoaded(track());
     var c = getComputedStyle(el).getPropertyValue("--vl-c1");
     var m = /(\d+),\s*(\d+),\s*(\d+)/.exec(c || "");
@@ -368,7 +362,6 @@
   }
   window.__vlCloseFull = function () { return close(); };
 
-  // открыть по нажатию на мини-плеер (обложка/название)
   document.addEventListener("click", function (e) {
     if (window.innerWidth > 900) return;
     var now = e.target.closest && e.target.closest("#player .pl-now");
@@ -377,7 +370,6 @@
     openFull();
   }, true);
 
-  // обновления
   var obs = new MutationObserver(function () { if (open) syncLyrics(); });
   var lc = document.getElementById("lyrics-content");
   if (lc) obs.observe(lc, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });

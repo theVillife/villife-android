@@ -75,7 +75,6 @@ public class MainActivity extends Activity {
                 String scheme = u.getScheme() == null ? "" : u.getScheme();
                 String host = u.getHost() == null ? "" : u.getHost();
                 boolean isWeb = scheme.equals("http") || scheme.equals("https");
-                // Сайт Villife и вход через Microsoft остаются внутри приложения.
                 boolean inApp = host.equals("villife.org") || host.endsWith(".villife.org")
                         || host.equals("login.live.com")
                         || host.endsWith(".microsoftonline.com");
@@ -93,7 +92,6 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView v, String url) {
-                // Нижняя панель навигации: Домой, Поиск, Мои коллекции, Профиль.
                 if (url != null && url.startsWith("https://web.villife.org") && tabbarJs != null) {
                     v.evaluateJavascript(tabbarJs, null);
                 }
@@ -160,9 +158,9 @@ public class MainActivity extends Activity {
         return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head>"
                 + "<body style='margin:0;background:#12140f;color:#fff;font-family:sans-serif;"
                 + "display:flex;align-items:center;justify-content:center;height:100vh;text-align:center'>"
-                + "<div><h2>Villife</h2><p style='color:#9aa0ab'>Нет подключения к интернету</p>"
+                + "<div><h2>Villife</h2><p style='color:#9aa0ab'>РќРµС‚ РїРѕРґРєР»СЋС‡РµРЅРёСЏ Рє РёРЅС‚РµСЂРЅРµС‚Сѓ</p>"
                 + "<a href='" + HOME + "' style='display:inline-block;padding:12px 24px;border-radius:99px;"
-                + "background:#fff;color:#000;font-weight:700;text-decoration:none'>Повторить</a>"
+                + "background:#fff;color:#000;font-weight:700;text-decoration:none'>РџРѕРІС‚РѕСЂРёС‚СЊ</a>"
                 + "</div></body></html>";
     }
 
@@ -181,7 +179,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onStop() {
         super.onStop();
-        // Держим процесс живым, чтобы музыка играла при свёрнутом приложении.
         try {
             Intent i = new Intent(this, PlaybackService.class);
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);

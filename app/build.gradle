@@ -22,7 +22,6 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            // Подписываем debug-ключом, чтобы APK можно было сразу установить.
             signingConfig signingConfigs.debug
         }
     }

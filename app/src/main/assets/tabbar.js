@@ -3,7 +3,7 @@
   window.__vlTabbar = true;
 
   var $ = function (id) { return document.getElementById(id); };
-  var ruLabels = { home: "Домой", search: "Поиск", collections: "Мои коллекции", profile: "Профиль" };
+  var ruLabels = { home: "Р”РѕРјРѕР№", search: "РџРѕРёСЃРє", collections: "РњРѕРё РєРѕР»Р»РµРєС†РёРё", profile: "РџСЂРѕС„РёР»СЊ" };
   var enLabels = { home: "Home", search: "Search", collections: "My collections", profile: "Profile" };
 
   var style = document.createElement("style");
@@ -106,11 +106,9 @@
       b.classList.toggle("vl-active", b.getAttribute("data-tab") === tab);
     });
 
-    // аватарка из боковой панели сайта
     var src = $("sidebar-profile-avatar"), dst = $("vl-ava");
     if (src && dst && dst.innerHTML !== src.innerHTML) dst.innerHTML = src.innerHTML;
 
-    // когда панель нужна
     var app = $("app");
     var appVisible = app && !app.classList.contains("hidden");
     var main = document.querySelector(".main");
