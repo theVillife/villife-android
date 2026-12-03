@@ -18,6 +18,7 @@ import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
@@ -30,21 +31,33 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private boolean failed;
     private String tabbarJs;
+    private WebChromeClient chrome;
+    private ValueCallback<Uri[]> fileCallback;
+    private static final int REQ_FILE = 1001;
+    private static java.lang.ref.WeakReference<MainActivity> current;
+
+    static void send(final String cmd) {
+        final MainActivity a = current == null ? null : current.get();
+        if (a == null || a.web == null) return;
+        a.runOnUiThread(() -> a.web.evaluateJavascript(
+                "window.__vlCmd&&window.__vlCmd(\"" + cmd + "\")", null));
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        current = new java.lang.ref.WeakReference<>(this);
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
         }
 
-        tabbarJs = readAsset("tabbar.js") + "\n" + readAsset("fullplayer.js");
+        tabbarJs = readAsset("tabbar.js") + "\n" + readAsset("skin.js") + "\n" + readAsset("fullplayer.js") + "\n" + readAsset("nativebridge.js");
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF12140F);
+        root.setBackgroundColor(0xFF000000);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF12140F);
+        web.setBackgroundColor(0xFF000000);
         root.addView(web, new ViewGroup.LayoutParams(-1, -1));
         setContentView(root);
 
@@ -63,10 +76,28 @@ public class MainActivity extends Activity {
                     getWindow().setNavigationBarColor(color);
                 });
             }
+
+            @android.webkit.JavascriptInterface
+            public void media(String title, String artist, String art, boolean playing,
+                              double posMs, double durMs) {
+                PlaybackService.update(getApplicationContext(), title, artist, art, playing,
+                        (long) posMs, (long) durMs);
+            }
+
+            @android.webkit.JavascriptInterface
+            public void share(final String text) {
+                runOnUiThread(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(send, null));
+                });
+            }
         }, "VillifeNative");
 
         CookieManager cm = CookieManager.getInstance();
         cm.setAcceptCookie(true);
+        cm.setAcceptThirdPartyCookie(web, true);
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -106,7 +137,20 @@ public class MainActivity extends Activity {
             }
         });
 
-        web.setWebChromeClient(new WebChromeClient() {
+        chrome = new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (fileCallback != null) fileCallback.onReceiveValue(null);
+                fileCallback = cb;
+                try {
+                    startActivityForResult(params.createIntent(), REQ_FILE);
+                } catch (Exception e) {
+                    fileCallback = null;
+                    return false;
+                }
+                return true;
+            }
+
             @Override
             public void onShowCustomView(View view, CustomViewCallback cb) {
                 if (customView != null) { cb.onCustomViewHidden(); return; }
@@ -124,7 +168,8 @@ public class MainActivity extends Activity {
                 web.setVisibility(View.VISIBLE);
                 if (customViewCallback != null) customViewCallback.onCustomViewHidden();
             }
-        });
+        };
+        web.setWebChromeClient(chrome);
 
         if (state != null) {
             web.restoreState(state);
@@ -156,12 +201,24 @@ public class MainActivity extends Activity {
 
     private String offlineHtml() {
         return "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'></head>"
-                + "<body style='margin:0;background:#12140f;color:#fff;font-family:sans-serif;"
+                + "<body style='margin:0;background:#000;color:#fff;font-family:sans-serif;"
                 + "display:flex;align-items:center;justify-content:center;height:100vh;text-align:center'>"
                 + "<div><h2>Villife</h2><p style='color:#9aa0ab'>Нет подключения к интернету</p>"
                 + "<a href='" + HOME + "' style='display:inline-block;padding:12px 24px;border-radius:99px;"
                 + "background:#fff;color:#000;font-weight:700;text-decoration:none'>Повторить</a>"
                 + "</div></body></html>";
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE) {
+            if (fileCallback != null) {
+                fileCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+                fileCallback = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override
@@ -171,23 +228,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onStart() {
-        super.onStart();
-        stopService(new Intent(this, PlaybackService.class));
-    }
-
-    @Override
     protected void onStop() {
         super.onStop();
-        try {
-            Intent i = new Intent(this, PlaybackService.class);
-            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
-        } catch (Exception ignored) { }
+        if (web != null && PlaybackService.playing) web.resumeTimers();
     }
 
     @Override
     public void onBackPressed() {
-        if (customView != null) { web.getWebChromeClient().onHideCustomView(); return; }
+        if (customView != null) { chrome.onHideCustomView(); return; }
         web.evaluateJavascript("(function(){return window.__vlCloseFull&&window.__vlCloseFull()?1:0})()", v -> {
             if ("1".equals(v)) return;
             if (web.canGoBack() && !failed) web.goBack();

@@ -10,13 +10,8 @@ android {
         applicationId 'org.villife.app'
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName '0.1.2'
-    }
-
-    lint {
-        checkReleaseBuilds false
-        abortOnError false
+        versionCode 3
+        versionName '0.1.3'
     }
 
     buildTypes {
