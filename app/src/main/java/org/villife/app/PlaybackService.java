@@ -29,10 +29,6 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
- * Нативная часть плеера: MediaSession (экран блокировки, гарнитура, Bluetooth),
- * уведомление с кнопками, аудиофокус и работа в фоне.
- * Состояние воспроизведения приходит из веб-плеера Villife, команды уходят обратно в него.
- */
 public class PlaybackService extends Service {
     static final String CHANNEL = "playback";
     static final int NOTIF_ID = 1;
@@ -77,7 +73,7 @@ public class PlaybackService extends Service {
         nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         am = (AudioManager) getSystemService(AUDIO_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Воспроизведение",
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Р’РѕСЃРїСЂРѕРёР·РІРµРґРµРЅРёРµ",
                     NotificationManager.IMPORTANCE_LOW);
             ch.setShowBadge(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -248,11 +244,11 @@ public class PlaybackService extends Service {
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .addAction(action(android.R.drawable.ic_media_previous, "Назад", ACT_PREV))
+                .addAction(action(android.R.drawable.ic_media_previous, "РќР°Р·Р°Рґ", ACT_PREV))
                 .addAction(playing
-                        ? action(android.R.drawable.ic_media_pause, "Пауза", ACT_PLAY)
-                        : action(android.R.drawable.ic_media_play, "Играть", ACT_PLAY))
-                .addAction(action(android.R.drawable.ic_media_next, "Далее", ACT_NEXT))
+                        ? action(android.R.drawable.ic_media_pause, "РџР°СѓР·Р°", ACT_PLAY)
+                        : action(android.R.drawable.ic_media_play, "РРіСЂР°С‚СЊ", ACT_PLAY))
+                .addAction(action(android.R.drawable.ic_media_next, "Р”Р°Р»РµРµ", ACT_NEXT))
                 .setStyle(new Notification.MediaStyle()
                         .setMediaSession(session.getSessionToken())
                         .setShowActionsInCompactView(0, 1, 2));
@@ -283,7 +279,7 @@ public class PlaybackService extends Service {
                 artLoaded = url;
                 if (url.equals(artUrl)) {
                     art = result;
-                    shownTitle = "";       // принудительно обновить метаданные с обложкой
+                    shownTitle = "";       // РїСЂРёРЅСѓРґРёС‚РµР»СЊРЅРѕ РѕР±РЅРѕРІРёС‚СЊ РјРµС‚Р°РґР°РЅРЅС‹Рµ СЃ РѕР±Р»РѕР¶РєРѕР№
                     refresh();
                 }
             });
